@@ -47,7 +47,7 @@
   "repository": {
     "directory": "packages/web-kit",
     "type": "git",
-    "url": "git+https://github.com/aseguragonzalez/vigilant-parakeet.git"
+    "url": "git+https://github.com/aseguragonzalez/vigilant-parakeet-kits.git"
   },
   "scripts": {
     "build": "tsc --project tsconfig.build.json && cp src/react/styles.css lib/react/styles.css",
