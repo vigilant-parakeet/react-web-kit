@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "declaration": true,
+    "outDir": "lib",
+    "rootDir": "src",
+    "sourceMap": true
+  },
+  "exclude": [
+    "tests",
+    "**/*.spec.ts",
+    "**/*.spec.tsx"
+  ],
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/**/*"
+  ]
+}
