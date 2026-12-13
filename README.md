@@ -33,7 +33,8 @@ The React bindings need `react` 19 as a peer dependency; the core has no depende
 The JavaScript entry points are ES modules with type declarations, and no module reads `window` or
 `document` when it is imported.
 
-- Every module under `@vigilant-parakeet/web-kit/react` is a client module (`'use client'`).
+- `@vigilant-parakeet/web-kit/react` is a client entry point (`'use client'`), and so is each of its component
+  modules.
 - `@vigilant-parakeet/web-kit/react/legal` has no `'use client'` directive: its components hold no state,
   use no hooks and take only serializable props, so they render as React Server Components with no
   client JavaScript, and as ordinary components inside client components or a SPA.
@@ -53,9 +54,11 @@ A `ConsentConfiguration` is a plain, serializable object:
 | `cookie.sameSite`              | `'Lax' \| 'Strict' \| 'None'` | `Lax`                       | `SameSite` attribute of the consent cookie                                     |
 | `cookie.secure`                | `boolean`                     | `true` on `https:` pages    | `Secure` attribute of the consent cookie                                       |
 | `googleTagManager.containerId` | `string`                      | none (no Google tag at all) | Google Tag Manager container id, e.g. `GTM-XXXXXXX`                            |
-| `googleTagManager.auth`        | `string`                      | none                        | `gtm_auth` of a GTM environment; used together with `preview`                  |
-| `googleTagManager.preview`     | `string`                      | none                        | `gtm_preview` of a GTM environment, e.g. `env-3`; used together with `auth`    |
+| `googleTagManager.auth`        | `string`                      | none                        | `gtm_auth` of a GTM environment; ignored unless `preview` is set too           |
+| `googleTagManager.preview`     | `string`                      | none                        | `gtm_preview` of a GTM environment, e.g. `env-3`; ignored unless `auth` is set |
 | `googleTagManager.nonce`       | `string`                      | none                        | CSP nonce set on the injected container script                                 |
+
+`containerId` is used as given, so leave `googleTagManager` out when there is no container id.
 
 ### Categories
 
@@ -75,9 +78,10 @@ The available signals are `ad_storage`, `ad_user_data`, `ad_personalization`, `a
 
 ### Versioning
 
-The stored choice carries a version: a hash of the categories (ids, required flags and signals) and the
-`revision`. A stored choice whose version differs from the current configuration is ignored, so adding,
-removing or changing a category, or changing `revision`, asks the visitor again.
+The stored choice carries a version: an 8-character hex hash of the categories (ids, required flags and
+signals, in any order) and the `revision`, returned by `ConsentVersion.of(categories, revision?)`. A stored
+choice whose version differs from the current configuration is ignored, so adding, removing or changing a
+category, or changing `revision`, asks the visitor again.
 
 ### Consent cookie and subdomains
 
@@ -91,8 +95,8 @@ granted category ids.
   Firebase App Hosting and Hosting staging URLs): leave `cookie.domain` unset. Browsers reject a cookie
   whose `Domain` is a public suffix, so the cookie is host-only and each host asks for its own choice.
 - **A host outside `cookie.domain`** (the same build also served from a Hosting default domain such as
-  `*.web.app`): the cookie is host-only on that host, since a browser rejects a cookie for a domain the page
-  isn't on; the choice is kept there and not shared with the configured domain.
+  `*.web.app`): the manager leaves out the `Domain` attribute there, so the cookie is host-only on that host;
+  the choice is kept there and not shared with the configured domain.
 - **Local development** (`localhost`): leave `cookie.domain` unset; `Secure` defaults to off on `http:`
   pages.
 
@@ -166,6 +170,9 @@ With `googleTagManager` configured, the manager implements Consent Mode v2 in ba
 The signals always include `ad_storage`, `ad_user_data`, `ad_personalization` and `analytics_storage`,
 plus any other signal a category declares.
 
+`DataLayer` wraps `window.dataLayer` (created on first use) for pushes of the consumer's own, e.g.
+`new DataLayer(window).push({ event: 'sign_up' })`.
+
 ### GTM environments
 
 A GTM environment (e.g. staging) is selected with its `gtm_auth` and `gtm_preview` values, found in the
@@ -216,7 +223,8 @@ before `start` throws.
 `useConsent()`. `ConsentBanner` renders while a choice is required; `ConsentPreferences` renders the
 preferences dialog while it is open; `ConsentPreferencesButton` opens it, e.g. from a footer. During
 server rendering, and until the provider has mounted in the browser, the state is `unknown` and neither
-the banner nor the dialog renders.
+the banner nor the dialog renders. The provider reads `configuration` once, on mount; later changes to it
+are ignored.
 
 ### Next.js (App Router)
 
@@ -308,7 +316,9 @@ isGranted, acceptAll, rejectAll, save, openPreferences, closePreferences }`, whe
 ### Texts and locales
 
 `locale` is `'es'` or `'en'`. `messages` overrides any text of that locale, including per-category
-titles and descriptions; a category without messages is shown by its id:
+titles and descriptions; a category without messages is shown by its id. `ConsentTranslations.for(locale,
+messages)` returns the resolved texts, and `ConsentPreferencesButton` takes `children` in place of its
+default label. For example:
 
 ```tsx
 <ConsentProvider
@@ -340,8 +350,9 @@ titles and descriptions; a category without messages is shown by its id:
 - The banner is a labelled, described `region`. Accept all, reject all and customize are the same
   element with the same class, in one row, one click each.
 - The preferences dialog has `role="dialog"`, `aria-modal="true"`, a label and a description. Opening
-  it moves focus to its first control, Tab and Shift+Tab stay inside it, Escape closes it, and closing
-  it returns focus to the element that opened it. The banner is `inert` while the dialog is open.
+  it moves focus to its first focusable element (the close button), Tab and Shift+Tab stay inside it,
+  Escape closes it, and closing it returns focus to the element that opened it. The banner is `inert`
+  while the dialog is open. `ConsentPreferencesButton` has `aria-haspopup="dialog"`.
 - Each category is a labelled, described `switch`; required categories are checked and disabled.
   Optional categories start unchecked until the visitor grants them.
 
