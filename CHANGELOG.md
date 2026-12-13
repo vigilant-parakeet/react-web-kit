@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/aseguragonzalez/vigilant-parakeet-kits/compare/packages/web-kit-v3.0.0...packages/web-kit-v3.0.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* align the kits' READMEs and guides with their source and ship firebase-kit's guides ([#33](https://github.com/aseguragonzalez/vigilant-parakeet-kits/issues/33)) ([eb814ea](https://github.com/aseguragonzalez/vigilant-parakeet-kits/commit/eb814ea99430b7fc8c818bb392e1c124b279b812))
+
 ## [3.0.0](https://github.com/aseguragonzalez/vigilant-parakeet/compare/packages/web-kit-v2.0.0...packages/web-kit-v3.0.0) (2026-11-24)
 
 
