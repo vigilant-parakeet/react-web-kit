@@ -222,9 +222,28 @@ before `start` throws.
 `ConsentProvider` owns a `ConsentManager`, starts it after mounting, and exposes its state through
 `useConsent()`. `ConsentBanner` renders while a choice is required; `ConsentPreferences` renders the
 preferences dialog while it is open; `ConsentPreferencesButton` opens it, e.g. from a footer. During
-server rendering, and until the provider has mounted in the browser, the state is `unknown` and neither
-the banner nor the dialog renders. The provider reads `configuration` once, on mount; later changes to it
-are ignored.
+server rendering, and until the provider has mounted in the browser, the state is `unknown`. The provider
+reads `configuration` once, on mount; later changes to it are ignored.
+
+### Server rendering
+
+Server HTML holds the banner as a first visit sees it, so it paints with the page instead of after
+hydration. The provider renders a small inline `<script>` before its children: while the page is parsed,
+it reads the consent cookie (`cookie.name`) and, when it holds a choice for the current consent version,
+adds a `<style>` to `<head>` that hides the banner while its `data-consent-status` is `unknown`. A
+visitor who already chose never sees it. Once mounted, the provider reads the choice itself: `decided`
+removes the banner and `required` keeps it shown.
+
+- The script and the style change no element React hydrates, so there is no hydration mismatch, and
+  nothing else needs to change in the consumer.
+- The banner's buttons work once the page has hydrated; a click before that does nothing. With JavaScript
+  disabled, a first visitor sees the banner but its buttons never work. Nothing loads without consent
+  either way.
+- A client-only render (a Vite SPA) renders no script: the banner appears once the provider has read
+  the choice, as there is no server HTML to paint first.
+- Content Security Policy: the script is inline and inserts a `<style>` element, so it needs
+  `script-src` and `style-src` to allow inline code (`'unsafe-inline'`). Without that the browser blocks
+  it, and a returning visitor sees the banner until the page hydrates.
 
 ### Next.js (App Router)
 
@@ -347,8 +366,9 @@ default label. For example:
 ### Accessibility
 
 - The policy links are ordinary links; in the dialog they sit outside its description.
-- The banner is a labelled, described `region`. Accept all, reject all and customize are the same
-  element with the same class, in one row, one click each.
+- The banner is a labelled, described `region`, the same in server HTML and after hydration. Accept
+  all, reject all and customize are the same element with the same class, in one row, one click each.
+  A banner hidden before hydration is `display: none`, out of the accessibility tree.
 - The preferences dialog has `role="dialog"`, `aria-modal="true"`, a label and a description. Opening
   it moves focus to its first focusable element (the close button), Tab and Shift+Tab stay inside it,
   Escape closes it, and closing it returns focus to the element that opened it. The banner is `inert`
@@ -389,7 +409,8 @@ The default look reads these custom properties, which can be set on `:root` or a
 | `--wk-consent-z-index`           | `1000`             |
 | `--wk-consent-max-width`         | `40rem`            |
 
-Without the stylesheet the components render unstyled, with the same class names.
+Without the stylesheet the components render unstyled, with the same class names. The banner carries
+`data-consent-status` with the state's status (`unknown` or `required`).
 
 ## Legal pages
 
@@ -532,4 +553,4 @@ npm run test
 
 Tests run on Vitest with jsdom: `tests/consent` and `tests/google` cover the core, and `tests/react`
 covers the consent and legal components with Testing Library, including `axe-core` accessibility
-checks.
+checks, and their server rendering and hydration with `react-dom/server`.

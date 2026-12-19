@@ -4,8 +4,10 @@ import { type ReactNode, useCallback, useEffect, useMemo, useState, useSyncExter
 
 import type { ConsentConfiguration } from '../consent/consent-configuration.js';
 import { ConsentManager } from '../consent/consent-manager.js';
+import { ConsentBannerScript } from './consent-banner-script.js';
 import { ConsentContext, type ConsentContextValue } from './consent-context.js';
 import { type ConsentLocale, type ConsentMessagesOverrides, ConsentTranslations } from './consent-messages.js';
+import { useServerHtml } from './use-server-html.js';
 
 export interface ConsentProviderProps {
   readonly configuration: ConsentConfiguration;
@@ -30,6 +32,7 @@ export function ConsentProvider({
   const [manager] = useState(() => new ConsentManager(configuration));
   const state = useSyncExternalStore(manager.subscribe, manager.getState, manager.getState);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const serverHtml = useServerHtml();
 
   useEffect(() => {
     manager.start(document);
@@ -69,5 +72,12 @@ export function ConsentProvider({
     ]
   );
 
-  return <ConsentContext.Provider value={value}>{children}</ConsentContext.Provider>;
+  return (
+    <ConsentContext.Provider value={value}>
+      {serverHtml && (
+        <script dangerouslySetInnerHTML={{ __html: ConsentBannerScript.source(configuration, manager.version) }} />
+      )}
+      {children}
+    </ConsentContext.Provider>
+  );
 }
