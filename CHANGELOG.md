@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.0.2](https://github.com/aseguragonzalez/vigilant-parakeet-kits/compare/packages/web-kit-v3.0.1...packages/web-kit-v3.0.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps-dev:** update semver to 6.3.2 in web-kit ([#51](https://github.com/aseguragonzalez/vigilant-parakeet-kits/issues/51)) ([dfba4bf](https://github.com/aseguragonzalez/vigilant-parakeet-kits/commit/dfba4bf0730835ec443a3a0de57b446bafe80089))
+* **web-kit:** render the consent banner in the server HTML ([#53](https://github.com/aseguragonzalez/vigilant-parakeet-kits/issues/53)) ([7a1f3f7](https://github.com/aseguragonzalez/vigilant-parakeet-kits/commit/7a1f3f75393b46821642b3cef7aad74df6cf27ff))
+
 ## [3.0.1](https://github.com/aseguragonzalez/vigilant-parakeet-kits/compare/packages/web-kit-v3.0.0...packages/web-kit-v3.0.1) (2026-12-13)
 
 
