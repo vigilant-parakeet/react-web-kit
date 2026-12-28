@@ -1,4 +1,4 @@
-# @vigilant-parakeet/web-kit
+# @vigilant-parakeet/react-web-kit
 
 Browser-side building blocks for web applications: a framework-agnostic cookie consent core (consent
 categories, a consent cookie that can be shared across subdomains, Google Consent Mode v2 in basic mode
@@ -9,33 +9,26 @@ and React components for legal pages (page layout, footer links and the cookie i
 ## Installation
 
 ```bash
-npm install @vigilant-parakeet/web-kit
-```
-
-The package is published to the shared packages registry, an Artifact Registry npm repository, under the
-`@vigilant-parakeet` scope. The consumer's `.npmrc` maps the scope to that repository:
-
-```ini
-@vigilant-parakeet:registry=https://europe-west1-npm.pkg.dev/vigilant-parakeet-packages/npm/
+npm install @vigilant-parakeet/react-web-kit
 ```
 
 The React bindings need `react` 19 as a peer dependency; the core has no dependencies.
 
 ## Entry points
 
-| Import path                              | Contents                                                                                                                                                                                                  |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@vigilant-parakeet/web-kit`             | `ConsentManager`, `ConsentCategories`, `ConsentCookie`, `ConsentVersion`, `GoogleConsentMode`, `GoogleTagManager`, `DataLayer`, `CookieInventory`, `CookieDeclarations`, `LocalizedTexts` and their types |
-| `@vigilant-parakeet/web-kit/react`       | `ConsentProvider`, `ConsentBanner`, `ConsentPreferences`, `ConsentPreferencesButton`, `useConsent`, `ConsentTranslations` and the message types                                                           |
-| `@vigilant-parakeet/web-kit/react/legal` | `LegalPage`, `LegalLinks`, `CookieInventoryTable`, `LegalTranslations` and their types                                                                                                                    |
-| `@vigilant-parakeet/web-kit/styles.css`  | Default styles for the React components                                                                                                                                                                   |
+| Import path                                    | Contents                                                                                                                                                                                                  |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@vigilant-parakeet/react-web-kit`             | `ConsentManager`, `ConsentCategories`, `ConsentCookie`, `ConsentVersion`, `GoogleConsentMode`, `GoogleTagManager`, `DataLayer`, `CookieInventory`, `CookieDeclarations`, `LocalizedTexts` and their types |
+| `@vigilant-parakeet/react-web-kit/react`       | `ConsentProvider`, `ConsentBanner`, `ConsentPreferences`, `ConsentPreferencesButton`, `useConsent`, `ConsentTranslations` and the message types                                                           |
+| `@vigilant-parakeet/react-web-kit/react/legal` | `LegalPage`, `LegalLinks`, `CookieInventoryTable`, `LegalTranslations` and their types                                                                                                                    |
+| `@vigilant-parakeet/react-web-kit/styles.css`  | Default styles for the React components                                                                                                                                                                   |
 
 The JavaScript entry points are ES modules with type declarations, and no module reads `window` or
 `document` when it is imported.
 
-- `@vigilant-parakeet/web-kit/react` is a client entry point (`'use client'`), and so is each of its component
+- `@vigilant-parakeet/react-web-kit/react` is a client entry point (`'use client'`), and so is each of its component
   modules.
-- `@vigilant-parakeet/web-kit/react/legal` has no `'use client'` directive: its components hold no state,
+- `@vigilant-parakeet/react-web-kit/react/legal` has no `'use client'` directive: its components hold no state,
   use no hooks and take only serializable props, so they render as React Server Components with no
   client JavaScript, and as ordinary components inside client components or a SPA.
 
@@ -124,7 +117,7 @@ under `necessary`, first-party, with the configured `cookie.name` and `cookie.ma
 such as those set by the tags loaded through Google Tag Manager, is declared by the consumer, which knows them:
 
 ```ts
-import { ConsentCategories, CookieDeclarations, CookieInventory } from '@vigilant-parakeet/web-kit';
+import { ConsentCategories, CookieDeclarations, CookieInventory } from '@vigilant-parakeet/react-web-kit';
 
 const configuration = { categories: ConsentCategories.defaults(), cookie: { maxAgeDays: 180 } };
 const cookies = [
@@ -184,7 +177,7 @@ container version loads.
 ## Core usage
 
 ```ts
-import { ConsentCategories, ConsentManager } from '@vigilant-parakeet/web-kit';
+import { ConsentCategories, ConsentManager } from '@vigilant-parakeet/react-web-kit';
 
 const consent = new ConsentManager({
   categories: ConsentCategories.defaults(),
@@ -248,15 +241,15 @@ removes the banner and `required` keeps it shown.
 ### Next.js (App Router)
 
 ```tsx
-import '@vigilant-parakeet/web-kit/styles.css';
+import '@vigilant-parakeet/react-web-kit/styles.css';
 
-import { ConsentCategories } from '@vigilant-parakeet/web-kit';
+import { ConsentCategories } from '@vigilant-parakeet/react-web-kit';
 import {
   ConsentBanner,
   ConsentPreferences,
   ConsentPreferencesButton,
   ConsentProvider,
-} from '@vigilant-parakeet/web-kit/react';
+} from '@vigilant-parakeet/react-web-kit/react';
 
 export default async function RootLayout({ children, params }: LayoutProps<'/[lang]'>) {
   const { lang } = await params;
@@ -296,10 +289,10 @@ plain object, so it crosses the server/client boundary as props.
 ### Vite (React SPA)
 
 ```tsx
-import '@vigilant-parakeet/web-kit/styles.css';
+import '@vigilant-parakeet/react-web-kit/styles.css';
 
-import { ConsentCategories } from '@vigilant-parakeet/web-kit';
-import { ConsentBanner, ConsentPreferences, ConsentProvider } from '@vigilant-parakeet/web-kit/react';
+import { ConsentCategories } from '@vigilant-parakeet/react-web-kit';
+import { ConsentBanner, ConsentPreferences, ConsentProvider } from '@vigilant-parakeet/react-web-kit/react';
 import { createRoot } from 'react-dom/client';
 
 createRoot(document.getElementById('root')!).render(
@@ -378,7 +371,7 @@ default label. For example:
 
 ### Styling
 
-Importing `@vigilant-parakeet/web-kit/styles.css` applies a minimal default look. Every rule uses
+Importing `@vigilant-parakeet/react-web-kit/styles.css` applies a minimal default look. Every rule uses
 `:where()`, so it has zero specificity and any consumer rule on the same class wins. The components
 also accept a `className`, added next to their own class.
 
@@ -414,7 +407,7 @@ Without the stylesheet the components render unstyled, with the same class names
 
 ## Legal pages
 
-`@vigilant-parakeet/web-kit/react/legal` renders the shell of legal pages. The components take `locale`
+`@vigilant-parakeet/react-web-kit/react/legal` renders the shell of legal pages. The components take `locale`
 (`'es'` or `'en'`) and an optional `messages` object that overrides any text of that locale, and accept
 a `className` added next to their own class. They render no legal content of their own: the text of each
 page is the consumer's `children`.
@@ -466,8 +459,8 @@ descriptions come from the same translations as the consent dialog and can be ov
 The legal components render in Server Components:
 
 ```tsx
-import { ConsentCategories, CookieDeclarations } from '@vigilant-parakeet/web-kit';
-import { CookieInventoryTable, LegalPage } from '@vigilant-parakeet/web-kit/react/legal';
+import { ConsentCategories, CookieDeclarations } from '@vigilant-parakeet/react-web-kit';
+import { CookieInventoryTable, LegalPage } from '@vigilant-parakeet/react-web-kit/react/legal';
 
 const categories = ConsentCategories.defaults();
 
@@ -477,18 +470,14 @@ export default async function CookiePolicyPage({ params }: PageProps<'/[lang]/co
   return (
     <LegalPage locale={locale} title="Cookie policy" lastUpdated="2026-01-01">
       <p>Placeholder text.</p>
-      <CookieInventoryTable
-        locale={locale}
-        categories={categories}
-        cookies={[CookieDeclarations.consent()]}
-      />
+      <CookieInventoryTable locale={locale} categories={categories} cookies={[CookieDeclarations.consent()]} />
     </LegalPage>
   );
 }
 ```
 
 ```tsx
-import { LegalLinks } from '@vigilant-parakeet/web-kit/react/legal';
+import { LegalLinks } from '@vigilant-parakeet/react-web-kit/react/legal';
 
 <footer>
   <LegalLinks
@@ -508,7 +497,7 @@ import { LegalLinks } from '@vigilant-parakeet/web-kit/react/legal';
 The same components link to the pages of another site with absolute URLs:
 
 ```tsx
-import { LegalLinks } from '@vigilant-parakeet/web-kit/react/legal';
+import { LegalLinks } from '@vigilant-parakeet/react-web-kit/react/legal';
 
 <LegalLinks
   locale="es"

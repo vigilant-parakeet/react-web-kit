@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    if: ${{ !github.event.pull_request.draft }}
+    uses: ./.github/workflows/quality.yml
+    permissions:
+      contents: read
+
+  pr-title:
+    if: ${{ !github.event.pull_request.draft }}
+    uses: vigilant-parakeet/.github/.github/workflows/pr-title.yml@v1
+    permissions:
+      pull-requests: read
+
+  required:
+    # A skipped job counts as passed, so on a draft it can't carry the required name.
+    name: ${{ github.event.pull_request.draft && 'Required checks (draft)' || 'Required checks' }}
+    if: ${{ always() && !github.event.pull_request.draft }}
+    needs: [quality, pr-title]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: jq -e 'all(.result == "success")' <<< "$NEEDS"
+        env:
+          NEEDS: ${{ toJSON(needs) }}

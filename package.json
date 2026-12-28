@@ -1,4 +1,8 @@
 {
+  "bugs": {
+    "url": "https://github.com/vigilant-parakeet/react-web-kit/issues"
+  },
+  "description": "Cookie consent, Google Consent Mode and legal pages for React web apps",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@testing-library/dom": "^10.4.2",
@@ -33,8 +37,10 @@
   "files": [
     "lib"
   ],
+  "homepage": "https://github.com/vigilant-parakeet/react-web-kit#readme",
+  "license": "MIT",
   "main": "lib/index.js",
-  "name": "@vigilant-parakeet/web-kit",
+  "name": "@vigilant-parakeet/react-web-kit",
   "peerDependencies": {
     "react": "^19.0.0"
   },
@@ -44,10 +50,12 @@
     }
   },
   "private": false,
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
-    "directory": "packages/web-kit",
     "type": "git",
-    "url": "git+https://github.com/aseguragonzalez/vigilant-parakeet-kits.git"
+    "url": "git+https://github.com/vigilant-parakeet/react-web-kit.git"
   },
   "scripts": {
     "build": "tsc --project tsconfig.build.json && cp src/react/styles.css lib/react/styles.css",
@@ -65,5 +73,5 @@
   ],
   "type": "module",
   "types": "lib/index.d.ts",
-  "version": "3.0.2"
+  "version": "1.0.0"
 }

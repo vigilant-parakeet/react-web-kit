@@ -1,0 +1,16 @@
+{
+  "name": "react-web-kit",
+  "owner": {
+    "name": "vigilant-parakeet"
+  },
+  "metadata": {
+    "description": "Claude Code plugin for projects built on @vigilant-parakeet/react-web-kit"
+  },
+  "plugins": [
+    {
+      "name": "web-kit",
+      "source": "./claude-plugin",
+      "description": "Points Claude to the react-web-kit README shipped in node_modules when it adds cookie consent, Google Tag Manager or legal pages to a web app"
+    }
+  ]
+}

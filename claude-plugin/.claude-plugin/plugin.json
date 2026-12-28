@@ -1,0 +1,11 @@
+{
+  "name": "web-kit",
+  "version": "0.1.1",
+  "description": "Points Claude to the react-web-kit README shipped in node_modules when it adds cookie consent, Google Tag Manager or legal pages to a web app",
+  "author": {
+    "name": "vigilant-parakeet"
+  },
+  "homepage": "https://github.com/vigilant-parakeet/react-web-kit",
+  "repository": "https://github.com/vigilant-parakeet/react-web-kit",
+  "license": "MIT"
+}
