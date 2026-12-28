@@ -1,0 +1,17 @@
+{
+  "name": "react-web-kit",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:26",
+  "workspaceFolder": "/workspaces/react-web-kit",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/react-web-kit,type=bind",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "vitest.explorer"
+      ]
+    }
+  },
+  "postCreateCommand": "npm ci",
+  "remoteUser": "node"
+}
